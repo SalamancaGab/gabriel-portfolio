@@ -82,7 +82,7 @@ PROJECTS = [
      "text": "A personal journaling and self-reflection web app. Planned features include user accounts and private journal entries."},
     {"title": "NIKKI", "status": "IN PROGRESS", "image": "images/Nikki.png",
      "placeholder": "[PROJECT IMAGE]",
-     "text": "[What it does, your role and the tools you used]"},
+     "text": "FLJ journaling web app, backend in progress. MySQL Workbench database, Node.js backend, and javaScript. Features include user authentication, private journal entries, and a responsive design."},
 ]
 # ---------------------------------------------------------------
 
