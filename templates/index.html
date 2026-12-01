@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.name }} — Portfolio</title>
+  <meta name="description" content="Portfolio of {{ profile.name }}, BS Information Technology student in the Philippines.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+
+<header class="container header">
+  <div class="brand"><span class="dot"></span><strong>{{ profile.name }}</strong><small>IT Student</small></div>
+  <nav aria-label="Main">
+    <a href="#resume">Resume</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="container hero">
+    <figure class="portrait">
+      <div class="frame">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        {% if profile.photo %}
+          <img class="photo" src="{{ url_for('static', filename=profile.photo) }}" alt="Portrait of {{ profile.name }}">
+        {% else %}
+          <div class="photo">[YOUR PHOTO]</div>
+        {% endif %}
+      </div>
+      <figcaption class="label">FIG. 01 — GABRIEL, BSIT STUDENT, PHILIPPINES</figcaption>
+    </figure>
+
+    <div class="intro">
+      <h1>Welcome</h1>
+      <h2>Let’s talk IT</h2>
+      <p>I’m Gab — a future software engineer passionate about turning complex ideas into intuitive, user-friendly digital experiences. I enjoy designing, developing, and exploring innovative solutions that combine creativity and technology to make a meaningful impact.</p>
+      <div class="orbs">
+        <a class="orb green" href="#resume">Resume</a>
+        <a class="orb slate" href="#experience">Experience</a>
+        <a class="orb black" href="#contact">Let’s talk</a>
+      </div>
+    </div>
+  </section>
+
+  {% macro timeline(items) %}
+    <div class="row-content">
+      {% for item in items %}
+      <article class="entry reveal">
+        <div class="label date">{{ item.date }}</div>
+        <div class="entry-body">
+          <h4>{{ item.title }}</h4>
+          {% if item.place %}<div class="place">{{ item.place }}</div>{% endif %}
+          {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% endmacro %}
+
+  <section id="resume" class="container resume">
+    <div class="label">01 — RESUME</div>
+    <h2 class="title reveal">A journey of turning ideas into digital experiences</h2>
+
+    <div id="experience" class="row">
+      <div class="row-head">
+        <div class="label">01.1 — EXPERIENCE</div>
+        <h3 class="reveal">Where I’ve been learning</h3>
+        <p>I’m building my skills in software development, exploring new technologies, and creating projects that combine functionality with thoughtful design.</p>
+      </div>
+      {{ timeline(experience) }}
+    </div>
+
+    <div class="row">
+      <div class="row-head">
+        <div class="label">01.2 — EDUCATION</div>
+        <h3 class="reveal">Where I studied</h3>
+        <p>My academic journey has shaped my interest in technology, creativity, and problem-solving.</p>
+      </div>
+      {{ timeline(education) }}
+    </div>
+
+    <div class="row">
+      <div class="row-head">
+        <div class="label">01.3 — SKILLS</div>
+        <h3 class="reveal">What I bring</h3>
+        <p>I enjoy turning ideas into practical digital solutions and continuously learning new ways to build better experiences.</p>
+      </div>
+      <div class="row-content skills">
+        {% for skill in skills %}
+        <div class="skill">
+          <div class="skill-top">
+            <span>{{ skill.name }}</span>
+            <span class="percent">{{ '[__]' if skill.level is none else skill.level }}%</span>
+          </div>
+          <div class="track" aria-hidden="true">
+            <div class="bar {{ skill.color }}" data-width="{{ skill.sample if skill.level is none else skill.level }}"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="band">
+    <div class="container block">
+      <div class="label">02 — PROJECTS</div>
+      <h2 class="title reveal">What I’m building</h2>
+      <div class="projects">
+        {% for project in projects %}
+        <article class="reveal">
+          {% if project.image %}
+            <img class="shot" src="{{ url_for('static', filename=project.image) }}" alt="Screenshot of {{ project.title }}">
+          {% else %}
+            <div class="shot">{{ project.placeholder }}</div>
+          {% endif %}
+          <div class="label status">{{ project.status }}</div>
+          <h3>{{ project.title }}</h3>
+          <p>{{ project.text }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="band">
+    <div class="container block">
+      <div class="label">03 — CONTACT</div>
+      <h2 class="title reveal">Let’s work together</h2>
+      <div class="contact">
+        <form id="contact-form" action="{{ url_for('contact') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="trap" aria-hidden="true">
+            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <div class="fields">
+            <label class="label">NAME
+              <input type="text" name="name" autocomplete="name" placeholder="Your name" maxlength="100" required>
+            </label>
+            <label class="label">EMAIL
+              <input type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+            </label>
+          </div>
+          <label class="label">MESSAGE
+            <textarea name="message" placeholder="What would you like to talk about?" maxlength="3000" required></textarea>
+          </label>
+          <div class="send-row">
+            <button type="submit">Send</button>
+            <span>{% if email_enabled %}No forms into the void — this lands directly in my inbox.{% else %}Your message will be saved for me to read.{% endif %}</span>
+          </div>
+          <p id="form-status" role="status">{% for text in get_flashed_messages() %}{{ text }} {% endfor %}</p>
+        </form>
+
+        <aside>
+          <div><div class="label">EMAIL</div><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></div>
+          <div><div class="label">PHONE</div><a href="tel:{{ profile.phone|replace(' ', '') }}">{{ profile.phone }}</a></div>
+          <div><div class="label">STUDIO</div><span>{{ profile.location }}</span></div>
+          <div>
+            <div class="label">FOLLOW ME</div>
+            <div class="socials">
+              {% for s in socials %}
+                {% if s.url %}<a href="{{ s.url }}" aria-label="{{ s.name }}" target="_blank" rel="noopener">{{ s.short }}</a>
+                {% else %}<span title="{{ s.name }}">{{ s.short }}</span>{% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          <div class="available">
+            <div><span class="dot small"></span>Currently available</div>
+            <p>{{ profile.availability }}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="container footer">
+    <div><div class="label">PHONE</div>{{ profile.phone }}</div>
+    <div><div class="label">EMAIL</div>{{ profile.email }}</div>
+    <div><div class="label">FOLLOW ME</div>
+      {% for s in socials %}{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}
+    </div>
+    <div class="copy">© {{ year }} {{ profile.name }}. All rights reserved.<br>Designed &amp; built in the Philippines.</div>
+  </div>
+</footer>
+</body>
+</html>
