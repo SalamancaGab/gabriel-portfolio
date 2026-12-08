@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>{% block title %}Admin{% endblock %} — Gabriel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <header>
+        <a class="brand" href="{{ url_for('admin.dashboard') }}">
+            Gabriel <span>/ portfolio admin</span>
+        </a>
+
+        <div class="actions">
+            <a href="{{ url_for('home') }}">View portfolio ↗</a>
+            {% if session.get('owner') %}
+            <form action="{{ url_for('admin.logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="secondary">Log out</button>
+            </form>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

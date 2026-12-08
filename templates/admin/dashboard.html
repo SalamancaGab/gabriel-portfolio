@@ -1,0 +1,67 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<p class="eyebrow">CONTENT MANAGEMENT</p>
+<h1>Dashboard</h1>
+<p>Manage your projects and certificates. Changes appear on your public portfolio when saved.</p>
+
+<div class="panel collection" style="margin-top:24px"><h2>Portfolio settings</h2><p>Edit your profile, contact details, social links and technical skills.</p><div class="actions"><a class="button" href="{{ url_for('admin.profile_settings') }}">Profile settings</a><a class="button secondary" href="{{ url_for('admin.skills_settings') }}">Manage skills</a></div></div>
+<div class="stats">
+    <div class="panel">
+        <p>Projects</p>
+        <strong>{{ projects|length }}</strong>
+    </div>
+    <div class="panel">
+        <p>Certificates</p>
+        <strong>{{ certificates|length }}</strong>
+    </div>
+</div>
+
+{% for kind, records in [('projects', projects), ('certificates', certificates)] %}
+<section class="panel collection">
+    <div class="section-head">
+        <h2>{{ kind|capitalize }}</h2>
+        <a class="button" href="{{ url_for('admin.edit', kind=kind) }}">
+            + Add {{ 'project' if kind == 'projects' else 'certificate' }}
+        </a>
+    </div>
+
+    {% for item in records %}
+    <article class="item">
+        <div class="thumb">
+            {% if item.has_image %}
+            <img src="{{ url_for('public_image', item_id=item.id) }}" alt="">
+            {% elif item.legacy_image %}
+            <img src="{{ url_for('static', filename=item.legacy_image) }}" alt="">
+            {% else %}
+            No image
+            {% endif %}
+        </div>
+
+        <div class="item-info">
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.status if kind == 'projects' else item.issuer }}</p>
+        </div>
+
+        <div class="actions">
+            <a class="button secondary" href="{{ url_for('admin.edit', kind=kind, item_id=item.id) }}">
+                Edit
+            </a>
+            <form
+                method="post"
+                action="{{ url_for('admin.delete', kind=kind, item_id=item.id) }}"
+                onsubmit="return confirm('Delete this item from your portfolio?')"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="danger">Delete</button>
+            </form>
+        </div>
+    </article>
+    {% else %}
+    <p class="empty">Nothing added yet.</p>
+    {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

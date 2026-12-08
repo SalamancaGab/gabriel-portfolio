@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<section class="panel login">
+    <p class="eyebrow">PRIVATE ACCESS</p>
+    <h1>Admin login</h1>
+    <p>Sign in to manage your portfolio.</p>
+
+    {% if configured %}
+    <form method="post" class="editor">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>
+            Password
+            <input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+                maxlength="1024"
+            >
+        </label>
+
+        <button>Sign in</button>
+    </form>
+    {% else %}
+    <p>
+        Admin access is disabled until you configure a password.
+        Run <code>python setup_admin.py</code> locally or configure
+        ADMIN_PASSWORD_HASH on your host.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}
+{{ 'Edit' if item_id else 'Add' }} item
+{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin.dashboard') }}">← Dashboard</a>
+
+<section class="panel editor-panel">
+    <p class="eyebrow">{{ kind|upper }}</p>
+    <h1>
+        {{ 'Edit' if item_id else 'Add' }}
+        {{ 'project' if kind == 'projects' else 'certificate' }}
+    </h1>
+
+    <form method="post" enctype="multipart/form-data" class="editor">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        {% for key, label, maxlen, required in fields %}
+        <label>
+            {{ label }}
+            {% if key == 'text' %}
+            <textarea
+                name="{{ key }}"
+                maxlength="{{ maxlen }}"
+                {% if required %}required{% endif %}
+            >{{ item.get(key, '') }}</textarea>
+            {% else %}
+            <input
+                name="{{ key }}"
+                type="{{ 'url' if key == 'link' else 'text' }}"
+                maxlength="{{ maxlen }}"
+                value="{{ item.get(key, '') }}"
+                {% if required %}required{% endif %}
+            >
+            {% endif %}
+        </label>
+        {% endfor %}
+
+        {% if item.get('has_image') or item.get('legacy_image') %}
+        <img
+            class="preview"
+            src="{{ url_for('public_image', item_id=item_id) if item.get('has_image') else url_for('static', filename=item.get('legacy_image')) }}"
+            alt="Current image"
+        >
+        <label class="check">
+            <input type="checkbox" name="remove_image" value="1">
+            Remove current image
+        </label>
+        {% endif %}
+
+        <label>
+            Upload image (optional)
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+            <small>JPG, PNG or WebP. Maximum 5 MB. A new image replaces the old one.</small>
+        </label>
+
+        <div class="actions">
+            <button>Save {{ 'project' if kind == 'projects' else 'certificate' }}</button>
+            <a class="button secondary" href="{{ url_for('admin.dashboard') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

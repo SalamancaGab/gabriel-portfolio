@@ -1,0 +1,7 @@
+{% extends 'admin/base.html' %}{% block title %}{{ 'Edit' if skill_id else 'Add' }} skill{% endblock %}{% block content %}
+<a href="{{ url_for('admin.skills_settings') }}">← Skills</a><section class="panel editor-panel"><h1>{{ 'Edit' if skill_id else 'Add' }} skill</h1><form method="post" class="editor"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Skill name<input name="name" maxlength="100" value="{{ skill.name }}" required></label>
+<label>Proficiency<select name="level" style="font:inherit;padding:12px;border:1px solid #aaa;border-radius:7px">{% for level in levels %}<option value="{{ level }}" {% if level==skill.level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></label>
+<label>Tools / technologies<input name="tools" maxlength="300" value="{{ skill.tools }}" placeholder="Python · Flask · SQLite"></label>
+<label>Accent color<select name="color" style="font:inherit;padding:12px;border:1px solid #aaa;border-radius:7px">{% for color in colors %}<option value="{{ color }}" {% if color==skill.color %}selected{% endif %}>{{ color|capitalize }}</option>{% endfor %}</select></label>
+<div class="actions"><button>Save skill</button><a class="button secondary" href="{{ url_for('admin.skills_settings') }}">Cancel</a></div></form></section>{% endblock %}

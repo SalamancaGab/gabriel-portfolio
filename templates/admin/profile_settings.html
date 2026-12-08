@@ -1,0 +1,10 @@
+{% extends 'admin/base.html' %}{% block title %}Profile settings{% endblock %}{% block content %}
+<a href="{{ url_for('admin.dashboard') }}">← Dashboard</a>
+<section class="panel editor-panel"><p class="eyebrow">SETTINGS</p><h1>Profile settings</h1><p>Update your public profile, contact details and social links.</p>
+<form class="editor" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% for key,label,limit,required in fields %}<label>{{ label }}<input name="{{ key }}" type="{{ 'email' if key=='email' else ('tel' if key=='phone' else 'text') }}" maxlength="{{ limit }}" value="{{ profile.get(key,'') }}" {% if required %}required{% endif %}></label>{% endfor %}
+<small>Changing your public email here changes the email link on your portfolio, not the Formspree recipient. To change the recipient, update Formspree separately.</small>
+{% if profile.photo_uploaded or profile.photo %}<img class="preview" src="{{ url_for('profile_photo') if profile.photo_uploaded else url_for('static',filename=profile.photo) }}" alt="Current profile photo"><label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove current photo</label>{% endif %}
+<label>Profile photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP, maximum 5 MB. Leave empty to keep your current photo.</small></label>
+<h2>Social media</h2>{% for social in socials %}<label>{{ social.name }} URL<input type="url" name="social_{{ loop.index0 }}" value="{{ social.url }}" maxlength="1000" placeholder="https://..."></label>{% endfor %}
+<div class="actions"><button>Save profile</button><a class="button secondary" href="{{ url_for('admin.dashboard') }}">Back</a></div></form></section>{% endblock %}

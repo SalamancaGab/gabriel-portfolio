@@ -1,0 +1,13 @@
+.env
+instance/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+settings-backup-*/
+postgres-backup-*/
+upgrade_admin.py
+migrate_portfolio.py
+switch_to_postgres.py
+test_connection.py
